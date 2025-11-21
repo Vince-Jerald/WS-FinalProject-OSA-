@@ -1,0 +1,4 @@
+```
+Django>=4.2
+python-dotenv>=0.20.0 # optional if you want .env support
+```

@@ -1,0 +1,6 @@
+{% extends 'partnerships/base.html' %}
+{% block content %}
+<h1>Confirm delete</h1>
+<p>Are you sure you want to delete "{{ partner.company_name }}"?</p>
+<form method="post">{% csrf_token %}<button class="btn btn-danger">Delete</button> <a class="btn btn-secondary" href="{% url 'partnerships:partner-list' %}">Cancel</a></form>
+{% endblock %}

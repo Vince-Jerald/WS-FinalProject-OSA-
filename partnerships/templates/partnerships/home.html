@@ -1,0 +1,98 @@
+{% extends 'partnerships/base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Partner Companies</h1>
+    <a class="btn btn-success" href="{% url 'partnerships:partner-add' %}">Add Partner</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-3">
+        <select name="college" class="form-select">
+            <option value="">All Colleges</option>
+            {% for c in colleges %}
+            <option value="{{ c.id }}" {% if request.GET.college == c.id|stringformat:'s' %}selected{% endif %}>{{ c.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2">
+        <select name="status" class="form-select">
+            <option value="">All Status</option>
+            <option value="notarized" {% if request.GET.status == 'notarized' %}selected{% endif %}>Notarized</option>
+            <option value="processing" {% if request.GET.status == 'processing' %}selected{% endif %}>Processing</option>
+            <option value="expired" {% if request.GET.status == 'expired' %}selected{% endif %}>Expired</option>
+        </select>
+    </div>
+    <div class="col-md-2">
+        <input type="number" name="year" class="form-control" placeholder="Year" value="{{ request.GET.year }}">
+    </div>
+    <div class="col-md-2">
+        <button class="btn btn-primary">Filter</button>
+    </div>
+</form>
+
+<table class="table table-hover">
+    <thead>
+        <tr>
+            <th>Company</th>
+            <th>Address</th>
+            <th>Contact Person</th>
+            <th>Email</th>
+            <th>Program</th>
+            <th>College</th>
+            <th>Start</th>
+            <th>End</th>
+            <th>Status</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for partner in partners %}
+        <tr>
+            <td><a href="{% url 'partnerships:partner-detail' partner.pk %}">{{ partner.company_name }}</a></td>
+            <td>{{ partner.address }}</td>
+            <td>{{ partner.contact_person }}</td>
+            <td>{{ partner.email }}</td>
+            <td>{{ partner.program.name }}</td>
+            <td>
+                {% if partner.program.college %}
+                    {{ partner.program.college.name }}
+                {% else %}
+                    General/Uncategorized
+                {% endif %}
+            </td>
+            <td>{{ partner.start_date }}</td>
+            <td>{{ partner.end_date }}</td>
+            <td>
+                {% if partner.status == 'notarized' %}
+                    <span class="badge bg-success">Notarized</span>
+                {% elif partner.status == 'processing' %}
+                    <span class="badge bg-warning text-dark">Processing</span>
+                {% else %}
+                    <span class="badge bg-danger">Expired</span>
+                {% endif %}
+            </td>
+            <td>
+                <a class="btn btn-sm btn-outline-primary" href="{% url 'partnerships:partner-edit' partner.pk %}">Edit</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="10">No partner companies found.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% if is_paginated %}
+<nav aria-label="Page navigation">
+    <ul class="pagination">
+        {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>
+        {% endif %}
+        <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+        {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+
+{% endblock %}
